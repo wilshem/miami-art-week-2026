@@ -536,7 +536,7 @@ st.nowOpen = null;   // null = automatic (open on home, one line elsewhere)
 function nowCard(w, t, soon){
   const e = w.e;
   const tm = soon ? `Starts ${fmtT(w.s)} · in ${Math.max(1, Math.round((w.s - t)))} min`
-               : (w.est ? `Started ${fmtT(w.s)}` : `On until ${fmtT(w.end)}`);
+               : (w.est ? `Started ${fmtT(w.s)}` : `Ends ${fmtT(w.end)}`);
   const inner = `<span class="tm">${tm}</span><b>${esc(e.t)}</b>`;
   const style = `style="--c:${SEC_COL[e.sec] || '#666'}"`;
   return `<button type="button" class="nowcard" ${style} data-goev="${e.id}" aria-label="${esc(e.t)}: event details">${inner}<span class="more">Details →</span></button>`;
@@ -553,19 +553,19 @@ function renderNow(){
   let tab = st.nowTab; if(tab === 'on' && !on.length) tab = 'soon'; if(tab === 'soon' && !soon.length) tab = 'on'; if(!tab) tab = on.length ? 'on' : 'soon';
   const list = tab === 'on' ? on : soon;
   const dayLbl = new Date(dayNum(n.date)*864e5).toLocaleDateString('en-US', {timeZone:'UTC', weekday:'short', day:'numeric', month:'short'});
-  const sum = on.length || soon.length ? `${on.length} on now · ${soon.length} soon` : 'Nothing on right now';
+  const sum = on.length || soon.length ? `${on.length} right now · ${soon.length} coming up` : 'Nothing on right now';
   const prev = box.querySelector('.nowscroll'), keep = prev && prev.dataset.tab === tab ? prev.scrollLeft : 0;
   box.hidden = false; box.classList.toggle('compact', !open);
   const tabBtn = (k, label, c) => `<button type="button" role="tab" class="ntab" data-nowtab="${k}" aria-selected="${tab===k}" ${c ? '' : 'disabled'}>${label} <b>${c}</b></button>`;
-  box.innerHTML = `<div class="nowhead"><span class="live${on.length ? '' : ' off'}" aria-hidden="true"></span><h2>Happening now</h2>
+  box.innerHTML = `<div class="nowhead"><span class="live${on.length ? '' : ' off'}" aria-hidden="true"></span><h2>Live at Art Week</h2>
       <span class="sum">${sum}</span>
       <button class="nowtoggle" type="button" data-nowtoggle aria-expanded="${open}">${open ? 'Hide' : 'Show'}</button>
       <span class="nowclock">${dayLbl}, ${fmtT(n.min)} Miami time${st.zip && ZIPS[st.zip] ? ' · closest first' : ''}</span></div>
     ${list.length ? `<div class="nowrow">
-      <div class="rowhead"><div class="ntabs" role="tablist" aria-label="Happening now">${tabBtn('on', 'On now', on.length)}${tabBtn('soon', 'Next 2 hrs', soon.length)}</div>
+      <div class="rowhead"><div class="ntabs" role="tablist" aria-label="Live at Art Week">${tabBtn('on', 'Right now', on.length)}${tabBtn('soon', 'Coming up', soon.length)}</div>
         <span class="pos" aria-hidden="true"></span>
         <div class="arrows"><button type="button" class="arr" data-nowscroll="-1" aria-label="Scroll back">‹</button><button type="button" class="arr" data-nowscroll="1" aria-label="Scroll forward">›</button></div></div>
-      <div class="scrollwrap"><div class="nowscroll" data-tab="${tab}" tabindex="0" aria-label="${tab === 'on' ? 'On now' : 'Starting in the next 2 hours'}">${list.map(w => nowCard(w, t, tab === 'soon')).join('')}</div></div>
+      <div class="scrollwrap"><div class="nowscroll" data-tab="${tab}" tabindex="0" aria-label="${tab === 'on' ? 'Right now' : 'Coming up in the next 2 hours'}">${list.map(w => nowCard(w, t, tab === 'soon')).join('')}</div></div>
       ${tab === 'on' && on.some(w => w.est) ? `<p class="nowfoot">No end time listed? We assume about 3 hours.</p>` : ''}</div>` : ''}
     ${next ? `<p class="nowempty">Next up: <b>${esc(next.e.t)}</b>, ${esc(next.e.day)} at ${fmtT(next.s)}.</p>` : ''}`;
   const x = box.querySelector('.nowscroll'); if(x){ x.scrollLeft = keep; nowEdges(x); }
